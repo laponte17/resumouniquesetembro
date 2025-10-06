@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Performance - Unique Vida Pet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Subtle Blue -->
+    <!-- Application Structure Plan: A top-down dashboard structure was chosen to present the most critical business outcomes first (Executive Summary), followed by a visual representation of the entire customer journey (Acquisition Funnel). This allows stakeholders to grasp the main results immediately. The structure then enables a deeper dive into specific channels (Paid vs. Organic) via an interactive tab system, and concludes with a detailed sales performance breakdown. This flow from macro (business results) to micro (channel details) is highly intuitive for analysis and strategic decision-making, facilitating a clear understanding of how marketing efforts translate into sales. -->
+    <!-- Visualization & Content Choices: 
+        - Executive Summary (KPI Cards): Goal: Inform. Method: Large text HTML/CSS cards. Justification: Provides immediate visibility of core business metrics (Sales, CAC).
+        - Acquisition Funnel: Goal: Organize/Relate. Method: Custom HTML/CSS diagram. Interaction: Visual flow. Justification: Clearly connects marketing stages from investment to sale.
+        - Sales by Plan/Salesperson (Donut/Bar Charts): Goal: Compare/Proportion. Method: Chart.js. Justification: Easily visualizes the contribution of each plan and salesperson to the total sales.
+        - Ads Demographics (Bar/Donut Charts): Goal: Compare. Method: Chart.js. Justification: Interactively displays the primary audience segments reached by paid campaigns.
+        - Organic Growth (Line Chart): Goal: Show Change. Method: Chart.js. Justification: Effectively shows the trend and growth of organic vs. paid content views over time.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .metric-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .tab-button {
+            transition: all 0.3s;
+        }
+        .tab-button.active {
+            background-color: #3B82F6;
+            color: #FFFFFF;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+         .funnel-step {
+            clip-path: polygon(0% 0%, 100% 0%, 90% 50%, 100% 100%, 0% 100%, 10% 50%);
+            transition: all 0.3s ease-in-out;
+        }
+        .funnel-step:hover {
+            transform: scale(1.03);
+            filter: brightness(1.1);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Dashboard de Performance</h1>
+            <p class="text-lg text-gray-600 mt-2">Unique Vida Pet - Análise de Setembro</p>
+        </header>
+
+        <main>
+            <section id="executive-summary" class="mb-12">
+                <h2 class="text-2xl font-semibold text-center mb-6">Resumo Executivo</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="metric-card">
+                        <h3 class="text-lg font-medium text-gray-500">Vendas Totais</h3>
+                        <p class="text-4xl font-bold text-blue-600 mt-2">9</p>
+                        <p class="text-sm text-gray-500 mt-2">Novos Clientes</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3 class="text-lg font-medium text-gray-500">Investimento em Ads</h3>
+                        <p class="text-4xl font-bold text-blue-600 mt-2">R$ 500</p>
+                        <p class="text-sm text-gray-500 mt-2">Meta Ads</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3 class="text-lg font-medium text-gray-500">Custo por Aquisição (CAC)</h3>
+                        <p class="text-4xl font-bold text-blue-600 mt-2">R$ 55,55</p>
+                        <p class="text-sm text-gray-500 mt-2">Custo médio por venda</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3 class="text-lg font-medium text-gray-500">Novos Leads</h3>
+                        <p class="text-4xl font-bold text-blue-600 mt-2">55</p>
+                         <p class="text-sm text-gray-500 mt-2">Custo por Lead: R$ 9,09</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="acquisition-funnel" class="mb-12 bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-semibold text-center mb-6">O Funil de Aquisição Completo</h2>
+                <p class="text-center text-gray-600 max-w-3xl mx-auto mb-8">
+                    Esta visualização mostra a jornada do cliente, desde o primeiro contato com nossos anúncios até a conversão final em venda. Cada etapa representa um ponto crucial de interação e conversão.
+                </p>
+                <div class="flex flex-col md:flex-row justify-center items-center gap-2 text-center text-white">
+                    <div class="funnel-step bg-blue-500 w-full md:w-1/5 p-4 rounded-lg">
+                        <p class="font-bold text-lg">Investimento</p>
+                        <p class="text-2xl font-black">R$ 500</p>
+                    </div>
+                    <div class="funnel-step bg-blue-600 w-full md:w-1/5 p-4 rounded-lg">
+                        <p class="font-bold text-lg">Alcance</p>
+                        <p class="text-2xl font-black">19.259</p>
+                        <p class="text-xs">Pessoas Únicas</p>
+                    </div>
+                    <div class="funnel-step bg-blue-700 w-full md:w-1/5 p-4 rounded-lg">
+                        <p class="font-bold text-lg">Leads</p>
+                        <p class="text-2xl font-black">55</p>
+                        <p class="text-xs">Conversas no WhatsApp</p>
+                    </div>
+                    <div class="funnel-step bg-green-500 w-full md:w-1/5 p-4 rounded-lg">
+                        <p class="font-bold text-lg">Vendas</p>
+                        <p class="text-2xl font-black">9</p>
+                        <p class="text-xs">Novos Planos Ativados</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="channel-analysis" class="mb-12">
+                <h2 class="text-2xl font-semibold text-center mb-8">Análise de Canais</h2>
+                <div class="flex justify-center mb-6">
+                    <div class="bg-gray-200 rounded-full p-1 flex">
+                        <button id="tab-paid" class="tab-button active text-sm sm:text-base font-semibold py-2 px-6 rounded-full">Tráfego Pago</button>
+                        <button id="tab-organic" class="tab-button text-sm sm:text-base font-semibold py-2 px-6 rounded-full">Conteúdo Orgânico</button>
+                    </div>
+                </div>
+                
+                <div id="content-paid" class="bg-white p-6 rounded-xl shadow-lg">
+                     <p class="text-center text-gray-600 max-w-3xl mx-auto mb-8">
+                        Aqui analisamos a performance dos anúncios no Meta Ads. O foco é entender quem estamos alcançando, o custo para atrair esse público e como otimizar o investimento para gerar mais leads qualificados.
+                    </p>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold text-center mb-4">Público Alcançado por Idade</h3>
+                            <div class="chart-container h-64 md:h-80"><canvas id="ageChart"></canvas></div>
+                        </div>
+                        <div>
+                             <h3 class="text-xl font-semibold text-center mb-4">Público Alcançado por Gênero</h3>
+                            <div class="chart-container h-64 md:h-80"><canvas id="genderChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="content-organic" class="hidden bg-white p-6 rounded-xl shadow-lg">
+                    <p class="text-center text-gray-600 max-w-3xl mx-auto mb-8">
+                        O conteúdo orgânico no Instagram é vital para construir a marca e o engajamento. Esta seção mostra o crescimento expressivo em visualizações e interações, destacando os conteúdos que mais ressoaram com nosso público.
+                    </p>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                         <div>
+                            <h3 class="text-xl font-semibold text-center mb-4">Crescimento de Visualizações (Orgânico vs. Pago)</h3>
+                            <div class="chart-container h-64 md:h-80"><canvas id="viewsChart"></canvas></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-center mb-4">Top 2 Conteúdos do Mês</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-gray-50 rounded-lg border">
+                                    <p class="font-bold">"Oh pena! #uniquevidapet..."</p>
+                                    <p class="text-sm text-gray-600">✨ 3.200 Visualizações | 💬 2 Comentários | ❤️ 103 Curtidas</p>
+                                </div>
+                                <div class="p-4 bg-gray-50 rounded-lg border">
+                                    <p class="font-bold">"Se vire Jobson #uniquevidapet..."</p>
+                                    <p class="text-sm text-gray-600">✨ 3.000 Visualizações | 💬 1 Comentário | ❤️ 180 Curtidas</p>
+                                </div>
+                                <div class="mt-4 p-4 bg-blue-50 text-blue-800 rounded-lg">
+                                    <p class="font-semibold">Ação Estratégica:</p>
+                                    <p class="text-sm">Utilizar os vídeos de maior sucesso orgânico como criativos nos anúncios para potencializar resultados e reduzir o Custo por Lead.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sales-performance" class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-semibold text-center mb-8">Desempenho de Vendas</h2>
+                 <p class="text-center text-gray-600 max-w-3xl mx-auto mb-8">
+                    Analisar a distribuição das vendas nos ajuda a entender quais planos são mais atrativos e a performance da equipe comercial, direcionando treinamentos e estratégias de produto.
+                </p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-xl font-semibold text-center mb-4">Vendas por Plano</h3>
+                        <div class="chart-container h-64 md:h-80"><canvas id="planSalesChart"></canvas></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-center mb-4">Vendas por Vendedor(a)</h3>
+                        <div class="chart-container h-64 md:h-80"><canvas id="salespersonChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y;
+                                } else if(context.parsed.x !== null) {
+                                     label += context.parsed.x;
+                                } else if(context.parsed !== null){
+                                     label += context.parsed;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        // Ajuste para garantir que o valor 6 seja visível na barra
+                        max: 7 
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 0,
+                            minRotation: 0,
+                             callback: function(value, index, values) {
+                                const label = this.getLabelForValue(value);
+                                if (label.length > 16) {
+                                    return label.substring(0, 16) + '...';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            };
+            
+            const pieChartOptions = { ...chartOptions, scales: {} };
+
+            const ageData = {
+                labels: ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'],
+                datasets: [{
+                    label: 'Impressões',
+                    data: [8000, 11000, 9500, 5000, 1500, 800],
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            };
+            new Chart(document.getElementById('ageChart'), { type: 'bar', data: ageData, options: chartOptions });
+
+            const genderData = {
+                labels: ['Feminino', 'Masculino'],
+                datasets: [{
+                    label: 'Alcance',
+                    data: [25000, 13000],
+                    backgroundColor: ['rgba(236, 72, 153, 0.7)', 'rgba(59, 130, 246, 0.7)'],
+                    borderColor: ['rgba(236, 72, 153, 1)', 'rgba(59, 130, 246, 1)'],
+                    borderWidth: 1
+                }]
+            };
+            new Chart(document.getElementById('genderChart'), { type: 'doughnut', data: genderData, options: pieChartOptions });
+
+            const viewsData = {
+                labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+                datasets: [{
+                    label: 'Visualizações Orgânicas',
+                    data: [25000, 32000, 30000, 40448],
+                    borderColor: 'rgba(22, 163, 74, 1)',
+                    backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Visualizações Pagas',
+                    data: [8000, 9000, 8500, 9474],
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            };
+            new Chart(document.getElementById('viewsChart'), { type: 'line', data: viewsData, options: chartOptions });
+
+            const planSalesData = {
+                labels: ['Plano Blue Zero', 'Intermediário Plus'],
+                datasets: [{
+                    label: 'Vendas',
+                    data: [8, 1],
+                    backgroundColor: ['rgba(59, 130, 246, 0.7)', 'rgba(16, 185, 129, 0.7)'],
+                    borderColor: ['rgba(59, 130, 246, 1)', 'rgba(16, 185, 129, 1)'],
+                    borderWidth: 1
+                }]
+            };
+            new Chart(document.getElementById('planSalesChart'), { type: 'doughnut', data: planSalesData, options: pieChartOptions });
+
+            const salespersonData = {
+                labels: ['Eli', 'Alana'],
+                datasets: [{
+                    label: 'Vendas Realizadas',
+                    data: [6, 3],
+                    backgroundColor: ['rgba(59, 130, 246, 0.7)', 'rgba(236, 72, 153, 0.7)'],
+                    borderColor: ['rgba(59, 130, 246, 1)', 'rgba(236, 72, 153, 1)'],
+                    borderWidth: 1
+                }]
+            };
+            new Chart(document.getElementById('salespersonChart'), {
+                type: 'bar',
+                data: salespersonData,
+                options: { ...chartOptions, indexAxis: 'y', scales: { x: { beginAtZero: true, max: 7 } } } // Ajuste de escala específico para este gráfico
+            });
+            
+            const tabPaid = document.getElementById('tab-paid');
+            const tabOrganic = document.getElementById('tab-organic');
+            const contentPaid = document.getElementById('content-paid');
+            const contentOrganic = document.getElementById('content-organic');
+
+            tabPaid.addEventListener('click', () => {
+                tabPaid.classList.add('active');
+                tabOrganic.classList.remove('active');
+                contentPaid.classList.remove('hidden');
+                contentOrganic.classList.add('hidden');
+            });
+            
+            tabOrganic.addEventListener('click', () => {
+                tabOrganic.classList.add('active');
+                tabPaid.classList.remove('active');
+                contentOrganic.classList.remove('hidden');
+                contentPaid.classList.add('hidden');
+            });
+        });
+    </script>
+
+</body>
+</html>
